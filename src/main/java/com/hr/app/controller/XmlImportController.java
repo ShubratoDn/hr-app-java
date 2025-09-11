@@ -4,7 +4,7 @@ import com.hr.app.entity.Employee;
 import com.hr.app.service.XmlImportService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/import")
+@RequestMapping(value = "/api/import", produces = MediaType.APPLICATION_JSON_VALUE)
 @CrossOrigin(origins = "*") // Allow CORS for Angular frontend
 public class XmlImportController {
 
@@ -24,7 +24,6 @@ public class XmlImportController {
 
     private final XmlImportService xmlImportService;
     
-    @Autowired
     public XmlImportController(XmlImportService xmlImportService) {
         this.xmlImportService = xmlImportService;
     }
