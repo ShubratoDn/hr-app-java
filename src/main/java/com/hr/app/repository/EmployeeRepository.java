@@ -39,12 +39,41 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findByDivisionIgnoreCase(String division);
     
     /**
+     * Find employees by division (contains, case insensitive)
+     */
+    List<Employee> findByDivisionIgnoreCaseContaining(String division);
+    
+    /**
      * Find employees by building
      */
     List<Employee> findByBuilding(String building);
     
     /**
+     * Find employees by building (contains, case insensitive)
+     */
+    List<Employee> findByBuildingIgnoreCaseContaining(String building);
+    
+    /**
      * Find employees by title
      */
     List<Employee> findByTitleIgnoreCaseContaining(String title);
+
+    /**
+     * Find employees by room (contains, case insensitive)
+     */
+    List<Employee> findByRoomIgnoreCaseContaining(String room);
+
+    /**
+     * Search across first name, last name, title, division, building, and room
+     */
+    @Query("""
+        SELECT e FROM Employee e
+        WHERE LOWER(e.firstName) LIKE LOWER(CONCAT('%', :q, '%'))
+           OR LOWER(e.lastName)  LIKE LOWER(CONCAT('%', :q, '%'))
+           OR LOWER(e.title)     LIKE LOWER(CONCAT('%', :q, '%'))
+           OR LOWER(e.division)  LIKE LOWER(CONCAT('%', :q, '%'))
+           OR LOWER(e.building)  LIKE LOWER(CONCAT('%', :q, '%'))
+           OR LOWER(e.room)      LIKE LOWER(CONCAT('%', :q, '%'))
+    """)
+    List<Employee> searchAllFields(@Param("q") String q);
 }

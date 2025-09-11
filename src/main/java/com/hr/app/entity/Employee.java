@@ -22,6 +22,9 @@ public class Employee {
     }
 
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "emp_seq_gen")
+    @SequenceGenerator(name = "emp_seq_gen", sequenceName = "EMPLOYEES_SEQ", allocationSize = 1)
+//    CREATE SEQUENCE EMPLOYEES_SEQ START WITH 1 INCREMENT BY 1;
     @Column(name = "EMPLOYEE_ID")
     private Long id;
     

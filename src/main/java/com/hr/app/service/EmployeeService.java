@@ -50,6 +50,56 @@ public class EmployeeService {
         log.info("Searching for employees with name containing: {}", name);
         return employeeRepository.findByNameContainingIgnoreCase(name);
     }
+
+    /**
+     * Flexible search by optional field; if field is null/blank, search across all fields
+     */
+    @Transactional(readOnly = true)
+    public List<Employee> searchEmployees(String query, List<String> fields) {
+        log.info("Searching employees. fields={}, query={}", fields, query);
+
+        if (query == null || query.isBlank()) return List.of();
+
+        // If no fields provided → search across all columns
+        if (fields == null || fields.isEmpty()) return employeeRepository.searchAllFields(query);
+
+        // Normalize and flatten comma-separated values
+        var selected = fields.stream()
+                .filter(f -> f != null && !f.isBlank())
+                .flatMap(f -> java.util.Arrays.stream(f.split(",")))
+                .map(String::trim)
+                .map(String::toLowerCase)
+                .filter(s -> !s.isBlank())
+                .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
+
+        if (selected.isEmpty()) return employeeRepository.searchAllFields(query);
+
+        // Map fields to repository finders, merge distinct by id (preserve order)
+        var byId = new java.util.LinkedHashMap<Long, Employee>();
+
+        for (String f : selected) {
+            List<Employee> batch;
+            switch (f) {
+                case "firstname": case "first_name": case "first-name":
+                    batch = employeeRepository.findByFirstNameIgnoreCaseContaining(query); break;
+                case "lastname": case "last_name": case "last-name":
+                    batch = employeeRepository.findByLastNameIgnoreCaseContaining(query); break;
+                case "title":
+                    batch = employeeRepository.findByTitleIgnoreCaseContaining(query); break;
+                case "division":
+                    batch = employeeRepository.findByDivisionIgnoreCaseContaining(query); break;
+                case "building":
+                    batch = employeeRepository.findByBuildingIgnoreCaseContaining(query); break;
+                case "room":
+                    batch = employeeRepository.findByRoomIgnoreCaseContaining(query); break;
+                default:
+                    batch = employeeRepository.searchAllFields(query); break;
+            }
+            for (Employee e : batch) if (e.getId() != null) byId.putIfAbsent(e.getId(), e);
+        }
+
+        return new java.util.ArrayList<>(byId.values());
+    }
     
     /**
      * Create a new employee

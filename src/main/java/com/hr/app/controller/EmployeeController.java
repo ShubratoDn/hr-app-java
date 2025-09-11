@@ -54,9 +54,12 @@ public class EmployeeController {
      * GET /api/employees/search?name={name}
      */
     @GetMapping("/search")
-    public ResponseEntity<List<Employee>> searchEmployeesByName(@RequestParam String name) {
-        log.info("REST request to search employees by name: {}", name);
-        List<Employee> employees = employeeService.searchEmployeesByName(name);
+    public ResponseEntity<List<Employee>> searchEmployees(
+            @RequestParam(name = "name", required = false) String name,
+            @RequestParam(name = "field", required = false) List<String> fields) {
+        String query = name;
+        log.info("REST request to search employees. fields={}, query={}", fields, query);
+        List<Employee> employees = employeeService.searchEmployees(query, fields);
         return ResponseEntity.ok(employees);
     }
     
@@ -67,6 +70,8 @@ public class EmployeeController {
     @PostMapping
     public ResponseEntity<Employee> createEmployee(@Valid @RequestBody Employee employee) {
         log.info("REST request to create employee: {} {}", employee.getFirstName(), employee.getLastName());
+        // Ensure ID is not set so JPA sequence generates it
+        employee.setId(null);
         Employee createdEmployee = employeeService.createEmployee(employee);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdEmployee);
     }

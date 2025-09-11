@@ -110,7 +110,8 @@ public class XmlImportService {
      */
     private Employee convertXmlDtoToEntity(EmployeeXmlDto xmlDto) {
         Employee employee = new Employee();
-        employee.setId(xmlDto.getId());
+        // Always let the database generate the ID
+        employee.setId(null);
         employee.setFirstName(xmlDto.getFirstName());
         employee.setLastName(xmlDto.getLastName());
         employee.setTitle(xmlDto.getTitle());
