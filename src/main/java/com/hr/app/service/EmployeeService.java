@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,7 +59,10 @@ public class EmployeeService {
     public List<Employee> searchEmployees(String query, List<String> fields) {
         log.info("Searching employees. fields={}, query={}", fields, query);
 
-        if (query == null || query.isBlank()) return List.of();
+        if(fields == null || fields.isEmpty() || !fields.contains("all")){
+            if (query == null || query.isBlank()) return List.of();
+        }
+
 
         // If no fields provided → search across all columns
         if (fields == null || fields.isEmpty()) return employeeRepository.searchAllFields(query);
@@ -80,6 +84,16 @@ public class EmployeeService {
         for (String f : selected) {
             List<Employee> batch;
             switch (f) {
+                case "id":
+                    Long id = null;
+                    try{
+                        Employee employee = employeeRepository.findById(Long.parseLong(query)).get();
+                        batch = List.of(employee); break;
+                    }catch (Exception e){
+                        batch = new ArrayList<>(); break;
+                    }
+                case "all":
+                    batch = employeeRepository.findAll(); break;
                 case "firstname": case "first_name": case "first-name":
                     batch = employeeRepository.findByFirstNameIgnoreCaseContaining(query); break;
                 case "lastname": case "last_name": case "last-name":
@@ -177,5 +191,19 @@ public class EmployeeService {
     public List<Employee> getEmployeesByTitle(String title) {
         log.info("Retrieving employees with title containing: {}", title);
         return employeeRepository.findByTitleIgnoreCaseContaining(title);
+    }
+
+    /**
+     * Find likely duplicate by natural key
+     */
+    @Transactional(readOnly = true)
+    public Optional<Employee> findByNaturalKey(String firstName, String lastName, String division, String building, String room) {
+        if (firstName == null || lastName == null || division == null || building == null || room == null) {
+            return Optional.empty();
+        }
+        return employeeRepository
+                .findFirstByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndDivisionIgnoreCaseAndBuildingIgnoreCaseAndRoomIgnoreCase(
+                        firstName, lastName, division, building, room
+                );
     }
 }

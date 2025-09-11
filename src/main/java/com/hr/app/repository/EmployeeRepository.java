@@ -76,4 +76,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
            OR LOWER(e.room)      LIKE LOWER(CONCAT('%', :q, '%'))
     """)
     List<Employee> searchAllFields(@Param("q") String q);
+
+    /**
+     * Find a likely duplicate by natural key (case-insensitive match)
+     */
+    Optional<Employee> findFirstByFirstNameIgnoreCaseAndLastNameIgnoreCaseAndDivisionIgnoreCaseAndBuildingIgnoreCaseAndRoomIgnoreCase(
+            String firstName,
+            String lastName,
+            String division,
+            String building,
+            String room
+    );
 }

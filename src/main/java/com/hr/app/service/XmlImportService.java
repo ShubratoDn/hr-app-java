@@ -44,13 +44,15 @@ public class XmlImportService {
             if (employeesXmlDto.getEmployees() != null) {
                 for (EmployeeXmlDto xmlEmployee : employeesXmlDto.getEmployees()) {
                     Employee employee = convertXmlDtoToEntity(xmlEmployee);
-                    
-                    // Check if employee already exists
-                    if (employee.getId() != null && employeeService.employeeExists(employee.getId())) {
+
+
+                    if(employeeService.findByNaturalKey(xmlEmployee.getFirstName(), xmlEmployee.getLastName(), xmlEmployee.getDivision(), xmlEmployee.getBuilding(), xmlEmployee.getRoom()).isPresent()){
                         log.warn("Employee with ID {} already exists, skipping import", employee.getId());
                         continue;
+                    }else {
+                        employee.setId(null);
                     }
-                    
+
                     Employee savedEmployee = employeeService.createEmployee(employee);
                     importedEmployees.add(savedEmployee);
                     log.info("Imported employee: {} {} (ID: {})", 
@@ -82,13 +84,18 @@ public class XmlImportService {
             if (employeesXmlDto.getEmployees() != null) {
                 for (EmployeeXmlDto xmlEmployee : employeesXmlDto.getEmployees()) {
                     Employee employee = convertXmlDtoToEntity(xmlEmployee);
-                    
-                    // Check if employee already exists
-                    if (employeeService.employeeExists(employee.getId())) {
+
+                    // Check if employee already exists (guard null)
+                    if (employee.getId() != null && employeeService.employeeExists(employee.getId())) {
                         log.warn("Employee with ID {} already exists, skipping import", employee.getId());
                         continue;
                     }
-                    
+
+                    // If XML supplies an ID that does NOT exist → force insert via generated sequence
+                    if (employee.getId() != null && !employeeService.employeeExists(employee.getId())) {
+                        employee.setId(null);
+                    }
+
                     Employee savedEmployee = employeeService.createEmployee(employee);
                     importedEmployees.add(savedEmployee);
                     log.info("Imported employee: {} {} (ID: {})", 
