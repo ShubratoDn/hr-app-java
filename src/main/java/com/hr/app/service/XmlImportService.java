@@ -46,7 +46,7 @@ public class XmlImportService {
                     Employee employee = convertXmlDtoToEntity(xmlEmployee);
                     
                     // Check if employee already exists
-                    if (employeeService.employeeExists(employee.getId())) {
+                    if (employee.getId() != null && employeeService.employeeExists(employee.getId())) {
                         log.warn("Employee with ID {} already exists, skipping import", employee.getId());
                         continue;
                     }
@@ -110,8 +110,7 @@ public class XmlImportService {
      */
     private Employee convertXmlDtoToEntity(EmployeeXmlDto xmlDto) {
         Employee employee = new Employee();
-        // Always let the database generate the ID
-        employee.setId(null);
+        employee.setId(xmlDto.getId());
         employee.setFirstName(xmlDto.getFirstName());
         employee.setLastName(xmlDto.getLastName());
         employee.setTitle(xmlDto.getTitle());

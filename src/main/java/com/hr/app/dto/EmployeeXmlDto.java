@@ -96,4 +96,17 @@ public class EmployeeXmlDto {
     public void setRoom(String room) {
         this.room = room;
     }
+
+    @Override
+    public String toString() {
+        return "EmployeeXmlDto{" +
+                "id=" + id +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", title='" + title + '\'' +
+                ", division='" + division + '\'' +
+                ", building='" + building + '\'' +
+                ", room='" + room + '\'' +
+                '}';
+    }
 }
