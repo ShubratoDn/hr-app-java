@@ -8,9 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
+
 
 @Service
 @Transactional
@@ -70,16 +70,16 @@ public class EmployeeService {
         // Normalize and flatten comma-separated values
         var selected = fields.stream()
                 .filter(f -> f != null && !f.isBlank())
-                .flatMap(f -> java.util.Arrays.stream(f.split(",")))
+                .flatMap(f -> Arrays.stream(f.split(",")))
                 .map(String::trim)
                 .map(String::toLowerCase)
                 .filter(s -> !s.isBlank())
-                .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         if (selected.isEmpty()) return employeeRepository.searchAllFields(query);
 
         // Map fields to repository finders, merge distinct by id (preserve order)
-        var byId = new java.util.LinkedHashMap<Long, Employee>();
+        var byId = new LinkedHashMap<Long, Employee>();
 
         for (String f : selected) {
             List<Employee> batch;
@@ -112,7 +112,7 @@ public class EmployeeService {
             for (Employee e : batch) if (e.getId() != null) byId.putIfAbsent(e.getId(), e);
         }
 
-        return new java.util.ArrayList<>(byId.values());
+        return new ArrayList<>(byId.values());
     }
     
     /**
